@@ -1,6 +1,6 @@
 # BBX-013A: Versioned Evidence Export
 
-- **Status:** Approved
+- **Status:** Done
 - **Owner:** Implementation Chat
 - **Review:** Review Chat
 - **Depends on:** BBX-012B and BBX-012C completed at committed baseline
