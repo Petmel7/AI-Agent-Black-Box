@@ -1,6 +1,6 @@
 # BBX-013B: v0.1 End-to-End Hardening
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Owner:** Implementation Chat
 - **Review:** Review Chat
 - **Depends on:** BBX-013A completed at a committed reviewed baseline
