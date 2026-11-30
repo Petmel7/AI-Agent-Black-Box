@@ -17,7 +17,8 @@
 
 Prove the complete supported v0.1 journey from a locally spooled Codex-compatible
 run through upload-failure restart recovery, duplicate-free ingestion,
-processing, private review, and independently validated Export V1 output.
+processing, private review, and independently validated Export V1 output without
+inventing independent test evidence from a successful test-command invocation.
 
 ## Context
 
@@ -26,6 +27,13 @@ surface, Export V1. The remaining delivery risk is whether the accepted
 contracts compose under real process, retry, database, queue, storage, Web, and
 browser lifecycles without identity drift, duplicate evidence, secret leakage,
 or unowned resources.
+
+Option 2 is the selected architecture: the deterministic Codex-compatible child
+emits the documented command-execution observations for a test command, and the
+accepted ADR-0009 mapping preserves that invocation strictly as command
+evidence. No independent canonical test-evidence capture boundary exists in
+this journey, so the absence of `test.run.finished` must remain explicit through
+the core projection, findings, summary, dashboard, and Export V1.
 
 ## In Scope
 
@@ -38,6 +46,9 @@ or unowned resources.
 - Real relay/worker processing through current core, files, findings, and
   summary projections.
 - Authenticated production Web review and Export V1 download/independent parse.
+- Canonical command and usage evidence, a successful test-command invocation
+  represented strictly as command evidence, and explicit absence of independent
+  canonical test evidence through every derived and presentation boundary.
 - Cross-process readiness, deadlines, output ownership, sanitized diagnostics,
   failure propagation, and exact cleanup for the new full-system harness.
 - Only narrow product fixes required to satisfy already accepted contracts.
@@ -47,6 +58,9 @@ or unowned resources.
 - New product semantics, export format changes, new events, new queues, new
   processing intents, schema redesign, alternate agent adapters, or additional
   dashboard features.
+- An independent canonical test-evidence capture boundary, new provider mapping,
+  test-report parser, direct spool/database injection, or fabricated
+  `test.run.finished` event.
 - Automatic deletion/retention of acknowledged spool data, background collector
   daemon, byte-resume credential persistence, or silent retry loops.
 - Real external Codex, Supabase cloud, public internet, GitHub/PR/CI product
@@ -78,6 +92,18 @@ or unowned resources.
   focused mutation/regression proof. If success requires a new trust/process
   boundary, schema meaning, export version, dependency, or ADR change, stop and
   return to architecture.
+- ADR-0009 remains unchanged. A documented Codex command execution maps only to
+  `command.started` and `command.finished`; command success is not independent
+  test proof and must not become `test.run.finished`, inferred test counts, a
+  test pass/fail outcome, or a test-success claim.
+- This correction does not require a new ADR because it enforces the accepted
+  ADR-0009 provider mapping and the existing projection, presentation, and
+  export contracts rather than changing a process, trust, or canonical evidence
+  boundary.
+- If implementation requires canonical independent test evidence, a new
+  provider mapping, a test-report parser, direct spool/database injection, or
+  any other capture boundary, stop and return to architecture for a separate
+  ADR and task.
 - Do not weaken BBX-012C delegated Playwright ownership or broaden repository
   cleanup authority. The top-level harness owns only its direct processes and
   exact resources; Playwright/CI retains browser-descendant ownership.
@@ -87,7 +113,14 @@ or unowned resources.
 ### Deterministic journey fixture
 
 - Provide a minimal Codex-compatible JSONL child that generates a real supported
-  wrapped run with canonical command/test/usage and Git before/after evidence.
+  wrapped run with canonical command and usage evidence, a successful
+  test-command invocation represented strictly as command evidence, explicit
+  absence of independent canonical test evidence, and Git before/after evidence.
+- The child must actually invoke the deterministic test command and emit its
+  documented Codex command-execution start and completion observations with the
+  real exit code and outcome. It must also emit the documented turn lifecycle
+  and usage observation needed by the existing adapter. It must not emit,
+  inject, or imply `test.run.finished`.
 - Create a temporary Git repository and deterministic changed files without
   modifying the project checkout.
 - Use content containing safe secret/XSS/path sentinels to prove local redaction,
@@ -111,6 +144,10 @@ or unowned resources.
 - Assert exact canonical run, event, sequence, batch receipt, artifact
   declaration/upload, processing-intent, and application-receipt counts before
   and after duplicate delivery.
+- Assert that the test-command invocation produces one linked
+  `command.started`/`command.finished` lifecycle with its real successful exit
+  outcome, that no `test.run.finished` event exists, and that exact replay
+  creates neither duplicate command events nor any test event.
 
 ### Processing and review proof
 
@@ -120,14 +157,41 @@ or unowned resources.
 - Assert projector versions/fingerprints, receipt idempotency, artifact hash and
   file-list integrity, finding references, summary support graph, and explicit
   presentation state.
+- Assert the existing production representation of missing independent test
+  evidence: the core projection has `testObservationState: not_observed`, an
+  empty test projection, and null `total`, `passed`, `failed`, `skipped`, and
+  `todo` test-count aggregates. For this Codex fixture, the unchanged usage
+  mapping also yields `evidenceCompleteness: incomplete` with the exact sorted
+  completeness reasons `['usage_measurement_unavailable']`; test absence remains
+  represented separately and no command outcome contributes a successful-test
+  observation.
+- Assert that findings and summary inputs contain zero successful test
+  observations, preserve the existing unavailable-test findings/limitations,
+  and make no testing, correctness, or task-success claim from the command exit.
+  The production processing rows must all be `READY`, with exact currentness of
+  `incomplete` for core and `ready` for files, findings, and summary. Findings
+  and summary retain their exact production `unknown` outcomes and the summary
+  contains the `limitations.tests-unavailable` claim.
+- Derive the journey's presentation through the production mapper and assert
+  its exact `INCOMPLETE` state. The journey must not require `PASS`, relabel
+  missing independent test evidence as complete coverage, or weaken current
+  production semantics to obtain a positive presentation.
 - Start the production Web build/launcher with isolated dashboard/proxy/cursor
   credentials and test-owned loopback listeners.
 - Through Chromium, authenticate at the real proxy boundary, find the exact run,
-  inspect its independent states, follow representative finding/summary evidence,
-  and download its Export V1 bundle.
+  inspect its independent states, verify the exact production representation
+  `Observation state: not_observed` and the empty-state warning that absence is
+  not a pass, and show the successful command execution, usage, Git evidence,
+  file processing, compatible findings/summary, and evidence navigation before
+  downloading its Export V1 bundle.
 - Independently parse the downloaded bytes with `@blackbox/export`; compare
-  canonical identities, counts, hashes, references, fingerprints, outcomes, and
-  support graph against server-side persisted truth.
+  canonical identities, counts, hashes, references, fingerprints, outcomes,
+  support graph, processing currentness, core completeness reasons, the test
+  command as command evidence, and the absence of canonical test events against
+  server-side persisted truth. The parsed bundle must retain the empty test
+  projection, `not_observed` state, null counts, unavailable-test
+  findings/limitations, and `INCOMPLETE` presentation without claiming that
+  tests passed because the command exited successfully.
 
 ### Harness lifecycle and diagnostics
 
@@ -155,6 +219,10 @@ or unowned resources.
 
 - The primary run originates in the supported CLI boundary and uses one stable
   run/event/artifact identity set across failure, restart, and retries.
+- The deterministic child emits documented Codex command-execution observations
+  for a real successful test-command invocation and documented usage; the
+  canonical batch contains the linked `command.started` and `command.finished`
+  evidence and contains no `test.run.finished` event.
 - The first artifact upload fails visibly; a fresh collector process recovers
   from the retained spool and completes delivery without stored credentials or
   fabricated evidence.
@@ -162,10 +230,23 @@ or unowned resources.
   canonical events, sequences, declarations, verified uploads, intents,
   projections, findings, claims/supports, or receipts.
 - The real worker reaches one current compatible core/files/findings/summary
-  state and archives only after mandatory processing succeeds.
+  state and archives only after mandatory processing succeeds. Core exposes
+  `testObservationState: not_observed`, an empty test projection, null test
+  counts, `evidenceCompleteness: incomplete`, and exactly
+  `['usage_measurement_unavailable']`; processing currentness is exactly
+  core=`incomplete` and files/findings/summary=`ready`; findings and summary
+  preserve `unknown`, the `limitations.tests-unavailable` claim, and no
+  command-derived test-success claim.
 - The authenticated browser can review the run and its evidence, and the
   downloaded Export V1 independently validates and exactly matches persisted
-  identities, counts, hashes, current fingerprints, findings, and support graph.
+  identities, counts, hashes, currentness, completeness reasons, fingerprints,
+  findings, and support graph. Both surfaces show the exact production absence
+  of independent test evidence, retain the successful test command only as
+  command evidence, and derive `INCOMPLETE` rather than requiring `PASS`.
+- The acceptance and mutation oracle rejects any implementation that creates
+  `test.run.finished`, invents test counts or pass/fail outcomes, marks test
+  evidence complete, or converts successful command execution into independent
+  test proof or a testing-success claim.
 - Secret, credential, connection, storage-key, raw unredacted, and hostile HTML
   sentinels do not appear in logs, browser output, URLs, export bytes, or retained
   test artifacts.
@@ -181,15 +262,31 @@ or unowned resources.
 
 ## Required Tests
 
-- Focused fixture tests for deterministic Codex JSONL, Git evidence, redaction,
-  upload failure, retained spool state, restart, exact replay, and sanitized
-  diagnostics.
+- Focused fixture tests for deterministic Codex JSONL command-execution and
+  usage observations, the real test-command exit outcome, explicit absence of
+  `test.run.finished`, Git evidence, redaction, upload failure, retained spool
+  state, restart, exact replay, and sanitized diagnostics.
 - PostgreSQL/PGMQ integration assertions for all pre/post-duplicate counts,
   tenant ownership, queue archive ordering, receipts, projection compatibility,
-  and support integrity.
+  support integrity, linked command lifecycle, empty canonical/projected test
+  collections, `testObservationState: not_observed`, null test counts, and exact
+  `evidenceCompleteness: incomplete`,
+  `['usage_measurement_unavailable']`, processing-row `READY` states, and
+  core=`incomplete` versus files/findings/summary=`ready` currentness.
 - Browser assertions for real authentication, exact run selection, evidence
-  navigation, inert sentinel rendering, export download, independent parsing,
-  and hidden-tenant/missing-resource behavior.
+  navigation, the exact unavailable-test wording and `INCOMPLETE` presentation,
+  successful command execution, usage, Git/file evidence, compatible
+  findings/summary, inert sentinel rendering, export download, independent
+  parsing, and hidden-tenant/missing-resource behavior.
+- Export assertions comparing persisted truth with downloaded bytes for the test
+  command as command evidence, absence of canonical test events, empty test
+  projection, null counts, exact completeness reasons and processing
+  currentness, unavailable-test findings/summary limitations, and absence of any
+  command-derived test-pass claim.
+- Mutation tests must fail when a fixture, mapper, projector, finding, summary,
+  dashboard, or exporter creates `test.run.finished`, invents test counts or a
+  pass/fail outcome, marks test evidence complete, or converts command success
+  into independent test proof.
 - Failure-injection cases at initial upload, retry response, ingestion
   acknowledgement, worker processing, Web readiness, export download, and
   cleanup, each proving primary/cleanup outcome separation.
@@ -270,7 +367,10 @@ applicable authorization.
 - The journey is expensive and may become flaky; deterministic fixtures,
   serialized infrastructure ownership, fresh-process repetition, and hosted
   Linux confirmation are required.
+- A successful test command can be mistaken for independent test evidence;
+  negative canonical-event, projection, presentation, and export assertions
+  make that semantic mutation fail the gate.
 
 ## Open Questions
 
-None after BBX-013A is complete and ADR-0014 is accepted.
+None. Option 2 preserves ADR-0009 unchanged and requires no new capture boundary.
